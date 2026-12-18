@@ -180,6 +180,15 @@ async function setupExplorer(currentSlug: FullSlug) {
     const entries = [...Object.entries(data)] as [FullSlug, ContentDetails][]
     const trie = FileTrieNode.fromEntries(entries)
 
+    // Flatten the `modules` folder: lift its children to the root so the
+    // modules list directly under Whoami, with no "Modules" wrapper. Slugs
+    // (and therefore URLs) are untouched — this only reshapes the sidebar tree.
+    const modulesIdx = trie.children.findIndex((c) => c.isFolder && c.slugSegment === "modules")
+    if (modulesIdx !== -1) {
+      const modulesNode = trie.children[modulesIdx]
+      trie.children.splice(modulesIdx, 1, ...modulesNode.children)
+    }
+
     // Apply functions in order
     for (const fn of opts.order) {
       switch (fn) {

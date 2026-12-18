@@ -8,14 +8,16 @@ const explorerConfig = {
   // map runs before sort (default order: filter → map → sort)
   mapFn: (node: { isFolder: boolean; displayName: string }) => {
     const labels: Record<string, string> = {
-      Whoami: "01 · Whoami",
-      modules: "02 · Modules",
+      "01 · Whoami": "Whoami",
     }
     if (labels[node.displayName]) {
       node.displayName = labels[node.displayName]
     }
   },
   sortFn: (a: { isFolder: boolean; displayName: string }, b: { isFolder: boolean; displayName: string }) => {
+    // Pin Whoami to the top, everything else numeric by display name.
+    if (a.displayName === "Whoami" && b.displayName !== "Whoami") return -1
+    if (b.displayName === "Whoami" && a.displayName !== "Whoami") return 1
     return a.displayName.localeCompare(b.displayName, undefined, { numeric: true })
   },
 }
